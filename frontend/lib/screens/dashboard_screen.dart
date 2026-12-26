@@ -35,19 +35,32 @@ class DashboardScreen extends ConsumerWidget {
         final byDept = (d['by_department'] as List).cast<Map>();
         final recent = (d['recent'] as List).map((j) => Employee.fromJson(Map<String, dynamic>.from(j))).toList();
         return ListView(padding: const EdgeInsets.all(16), children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: const LinearGradient(colors: [Color(0xFF087BEF), Color(0xFF19BBD8), Color(0xFF35D69A)])),
+            child: Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Welcome back!', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 5),
+                const Text('Here is your workforce overview', style: TextStyle(color: Colors.white, fontSize: 12)),
+              ])),
+              const Icon(Icons.space_dashboard_rounded, color: Colors.white, size: 42),
+            ]),
+          ),
+          const SizedBox(height: 16),
           Row(children: [
             Expanded(child: _Stat('Employees', d['total_employees'], Icons.people_outline)),
             const SizedBox(width: 12),
             Expanded(child: _Stat('Departments', d['total_departments'], Icons.apartment_outlined)),
           ]),
           const SizedBox(height: 16),
-          Text('Headcount by department', style: Theme.of(context).textTheme.titleMedium),
+          const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Headcount by department', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF18324B)))),
           Card(child: Column(children: [
             if (byDept.isEmpty) const ListTile(title: Text('No departments yet. Add one under Departments.')),
             for (final r in byDept) ListTile(dense: true, title: Text(r['name']), trailing: Text('${r['count']}')),
           ])),
           const SizedBox(height: 16),
-          Text('Recent hires', style: Theme.of(context).textTheme.titleMedium),
+          const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Recent hires', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF18324B)))),
           Card(child: Column(children: [
             if (recent.isEmpty) const ListTile(title: Text('No employees yet. Add one under Employees.')),
             for (final e in recent) ListTile(
@@ -74,11 +87,11 @@ class _Stat extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(children: [
-            Icon(icon, size: 32),
+            Container(width: 48, height: 48, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF087BEF), Color(0xFF35D69A)]), borderRadius: BorderRadius.circular(15)), child: Icon(icon, size: 25, color: Colors.white),),
             const SizedBox(width: 12),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('$value', style: Theme.of(context).textTheme.headlineMedium),
-              Text(label),
+              Text('$value', style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Color(0xFF18324B))),
+              Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF8297AA), fontWeight: FontWeight.w600)),
             ]),
           ]),
         ),

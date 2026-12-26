@@ -165,10 +165,61 @@ class _BusinessModulesScreenState extends ConsumerState<BusinessModulesScreen> {
       });
   }
 
+  IconData iconFor(String key) => const {
+    'attendance':Icons.fact_check_rounded,'leaves':Icons.event_available_rounded,'shifts':Icons.schedule_rounded,
+    'holidays':Icons.beach_access_rounded,'overtime':Icons.more_time_rounded,'payroll':Icons.account_balance_wallet_rounded,
+    'payslips':Icons.receipt_long_rounded,'loans':Icons.currency_rupee_rounded,'expenses':Icons.payments_rounded,
+    'performance':Icons.trending_up_rounded,'tasks':Icons.task_alt_rounded,'projects':Icons.workspaces_rounded,
+    'training':Icons.school_rounded,'announcements':Icons.campaign_rounded,'documents':Icons.folder_copy_rounded,
+    'recruitment':Icons.person_search_rounded,'grievances':Icons.support_agent_rounded,'assets':Icons.inventory_2_rounded,
+    'feedback':Icons.forum_rounded,'notifications':Icons.notifications_active_rounded,'reports':Icons.analytics_rounded,
+    'audit':Icons.manage_search_rounded,
+  }[key] ?? Icons.grid_view_rounded;
+
+  Widget moduleTile(String key) {
+    const accents = [Color(0xFF087BEF), Color(0xFF19BBD8), Color(0xFF24C99A), Color(0xFF5488ED)];
+    final color = accents[key.hashCode.abs() % accents.length];
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 3,
+      shadowColor: color.withValues(alpha: .10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => setState(() => selected = key),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Container(width: 46, height: 46, decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: [color, Color.lerp(color, const Color(0xFF35D69A), .55)!]),
+                boxShadow: [BoxShadow(color: color.withValues(alpha: .18), blurRadius: 12, offset: const Offset(0, 5))],
+              ), child: Icon(iconFor(key), color: Colors.white, size: 23)),
+              Icon(Icons.arrow_outward_rounded, color: color.withValues(alpha: .75), size: 19),
+            ]),
+            const SizedBox(height: 12),
+            Text(moduleTitles[key] ?? key, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w800, color: Color(0xFF18324B))),
+            const SizedBox(height: 3),
+            Text('Open module', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override Widget build(BuildContext context) {
     if(selected!=null) return Column(children:[
-      Row(children:[IconButton(onPressed:()=>setState(()=>selected=null),icon:const Icon(Icons.arrow_back)),
-        Expanded(child:Text(moduleTitles[selected]??'',style:Theme.of(context).textTheme.titleLarge))]),
+      Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+        decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Color(0xFFE5EFF7)))),
+        child: Row(children:[
+          IconButton(onPressed:()=>setState(()=>selected=null),icon:const Icon(Icons.arrow_back_rounded),color:const Color(0xFF087BEF)),
+          const SizedBox(width: 5),
+          Expanded(child:Text(moduleTitles[selected]??'',style:const TextStyle(fontSize:17,fontWeight:FontWeight.w800,color:Color(0xFF18324B)))),
+        ]),
+      ),
       Expanded(child:modulePage(selected!)),
     ]);
     final role=ref.watch(authProvider).value?.role ?? 'employee';
@@ -176,22 +227,48 @@ class _BusinessModulesScreenState extends ConsumerState<BusinessModulesScreen> {
     final visibleGroups=groups.entries.map((g)=>MapEntry(g.key,g.value.where((k)=>
       !employeeOnly || ['attendance','leaves','grievances','feedback'].contains(k)).toList()))
       .where((g)=>g.value.isNotEmpty);
-    return ListView(padding:const EdgeInsets.all(16),children:[
-      Text(employeeOnly?'My Attendance & Requests':'Attendance, Payroll, Performance and HR Operations',style:Theme.of(context).textTheme.bodyMedium),
-      const SizedBox(height:12),
-      for(final group in visibleGroups) ...[
-        Padding(padding:const EdgeInsets.symmetric(vertical:8),child:Text(group.key,style:Theme.of(context).textTheme.titleMedium)),
-        GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
-          crossAxisCount:MediaQuery.of(context).size.width>700?3:2,childAspectRatio:2.7,crossAxisSpacing:8,mainAxisSpacing:8,
-          children:[for(final key in group.value) Card(child:InkWell(
-            borderRadius:BorderRadius.circular(12),onTap:()=>setState(()=>selected=key),
-            child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[
-              const Icon(Icons.grid_view_rounded,size:20),const SizedBox(width:8),
-              Expanded(child:Text(moduleTitles[key]??key,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w600))),
-              const Icon(Icons.chevron_right,size:18),
+    return LayoutBuilder(builder: (context, constraints) => ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      children:[
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF087BEF), Color(0xFF19BBD8), Color(0xFF35D69A)]),
+            boxShadow: [BoxShadow(color: const Color(0xFF087BEF).withValues(alpha: .18), blurRadius: 20, offset: const Offset(0, 9))],
+          ),
+          child: Row(children:[
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(employeeOnly?'Your workspace':'Business operations',style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.w800)),
+              const SizedBox(height:6),
+              Text(employeeOnly?'Attendance, leave and employee requests':'All your HR tools, organized in one place',style:TextStyle(color:Colors.white.withValues(alpha:.9),fontSize:12)),
             ])),
-          ))]),
+            Container(width:54,height:54,decoration:BoxDecoration(color:Colors.white.withValues(alpha:.2),borderRadius:BorderRadius.circular(18)),
+              child:const Icon(Icons.grid_view_rounded,color:Colors.white,size:29)),
+          ]),
+        ),
+        const SizedBox(height: 18),
+        for(final group in visibleGroups) ...[
+          Padding(padding:const EdgeInsets.fromLTRB(2, 7, 2, 12),child:Row(children:[
+            Container(width:4,height:19,decoration:BoxDecoration(color:const Color(0xFF087BEF),borderRadius:BorderRadius.circular(4))),
+            const SizedBox(width:9),
+            Expanded(child:Text(group.key.replaceFirst(RegExp(r'^[A-Z]\. '),''),style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800,color:Color(0xFF18324B)))),
+            Text('${group.value.length} modules',style:const TextStyle(fontSize:10,color:Color(0xFF8297AA),fontWeight:FontWeight.w600)),
+          ])),
+          GridView.builder(
+            shrinkWrap:true,
+            physics:const NeverScrollableScrollPhysics(),
+            itemCount:group.value.length,
+            gridDelegate:const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent:250, mainAxisExtent:145,
+              crossAxisSpacing:12, mainAxisSpacing:12,
+            ),
+            itemBuilder:(context,index)=>moduleTile(group.value[index]),
+          ),
+          const SizedBox(height: 14),
+        ],
       ],
-    ]);
+    ));
   }
 }

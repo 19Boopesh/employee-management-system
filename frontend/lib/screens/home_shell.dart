@@ -21,62 +21,85 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).value!;
     final items = <(String, IconData, Widget)>[
-      ('Dashboard', Icons.dashboard_outlined, const DashboardScreen()),
-      if (user.isAdmin) ('Employees', Icons.people_outline, const EmployeesScreen()),
-      if (user.isAdmin) ('Departments', Icons.apartment_outlined, const DepartmentsScreen()),
-      if (user.role == 'admin' || user.role == 'hr_manager') ('HR Management', Icons.badge_outlined, const HrManagementScreen()),
-      ('Business Modules', Icons.business_center_outlined, const BusinessModulesScreen()),
-      ('Profile', Icons.person_outline, ProfileView(email: user.email, role: user.role, employee: user.employee)),
+      ('Dashboard', Icons.dashboard_rounded, const DashboardScreen()),
+      if (user.isAdmin) ('Employees', Icons.people_alt_rounded, const EmployeesScreen()),
+      if (user.isAdmin) ('Departments', Icons.apartment_rounded, const DepartmentsScreen()),
+      if (user.role == 'admin' || user.role == 'hr_manager') ('HR Management', Icons.badge_rounded, const HrManagementScreen()),
+      ('Business Modules', Icons.grid_view_rounded, const BusinessModulesScreen()),
+      ('Profile', Icons.person_rounded, ProfileView(email: user.email, role: user.role, employee: user.employee)),
     ];
     if (_index >= items.length) _index = 0;
-
-    final content = Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1000), child: items[_index].$3),
-    );
     void select(int i) => setState(() => _index = i);
 
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 800;
       return Scaffold(
         appBar: AppBar(
-          title: Text(items[_index].$1),
+          title: Row(children: [
+            Container(width: 34, height: 34, decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF087BEF), Color(0xFF35D69A)]),
+              borderRadius: BorderRadius.circular(11),
+            ), child: const Icon(Icons.grid_view_rounded, color: Colors.white, size: 19)),
+            const SizedBox(width: 11),
+            Text(items[_index].$1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+          ]),
           actions: [
-            Center(child: Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Text(user.role.replaceAll('_', ' ').toUpperCase(), style: Theme.of(context).textTheme.labelLarge),
-            )),
-            IconButton(
-              tooltip: 'Sign out',
-              icon: const Icon(Icons.logout),
-              onPressed: () => ref.read(authProvider.notifier).logout(),
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 10), padding: const EdgeInsets.symmetric(horizontal: 11),
+              decoration: BoxDecoration(color: const Color(0xFFEAF5FF), borderRadius: BorderRadius.circular(20)),
+              alignment: Alignment.center,
+              child: Text(user.role.replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontSize: 9, letterSpacing: .5, fontWeight: FontWeight.w800, color: Color(0xFF087BEF))),
             ),
+            IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout_rounded), onPressed: () => ref.read(authProvider.notifier).logout()),
+            const SizedBox(width: 5),
           ],
         ),
-        body: wide
-            ? Row(children: [
-                NavigationRail(
-                  selectedIndex: _index,
-                  onDestinationSelected: select,
-                  extended: c.maxWidth >= 1100,
-                  destinations: [
-                    for (final i in items)
-                      NavigationRailDestination(icon: Icon(i.$2), label: Text(i.$1)),
-                  ],
+        body: Row(children: [
+          if (wide) ...[
+            NavigationRail(
+              backgroundColor: Colors.white,
+              selectedIndex: _index,
+              onDestinationSelected: select,
+              extended: c.maxWidth >= 1100,
+              labelType: c.maxWidth >= 1100 ? null : NavigationRailLabelType.all,
+              destinations: [for (final i in items) NavigationRailDestination(icon: Icon(i.$2), label: Text(i.$1))],
+            ),
+            const VerticalDivider(width: 1),
+          ],
+          Expanded(child: Container(
+            decoration: const BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFFF0F8FF), Color(0xFFF8FCFF), Color(0xFFF0FBF7)],
+            )),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1180), child: items[_index].$3),
+            ),
+          )),
+        ]),
+        bottomNavigationBar: wide ? null : Container(
+          height: 72,
+          decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x120B4D78), blurRadius: 16, offset: Offset(0, -4))]),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (var i = 0; i < items.length; i++)
+                InkWell(
+                  onTap: () => select(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 86, height: 58, margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                    decoration: BoxDecoration(color: _index == i ? const Color(0xFFEAF5FF) : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(items[i].$2, size: 21, color: _index == i ? const Color(0xFF087BEF) : const Color(0xFF8BA3B8)),
+                      const SizedBox(height: 4),
+                      Text(items[i].$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9, fontWeight: _index == i ? FontWeight.w800 : FontWeight.w500, color: _index == i ? const Color(0xFF087BEF) : const Color(0xFF8297AA))),
+                    ]),
+                  ),
                 ),
-                const VerticalDivider(width: 1),
-                Expanded(child: content),
-              ])
-            : content,
-        bottomNavigationBar: wide
-            ? null
-            : NavigationBar(
-                selectedIndex: _index,
-                onDestinationSelected: select,
-                destinations: [
-                  for (final i in items) NavigationDestination(icon: Icon(i.$2), label: i.$1),
-                ],
-              ),
+            ]),
+          ),
+        ),
       );
     });
   }
